@@ -1,0 +1,17 @@
+name = "aulson-script-api"
+main = "src/worker.js"
+compatibility_date = "2026-12-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aulson-script-db"
+database_id = "4580fc5e-e54b-4b91-a2a4-3a69fa49b846"
+
+[vars]
+# Set ADMIN_USERNAME to the exact username you will register with.
+ADMIN_USERNAME = "Admin001"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
