@@ -142,7 +142,29 @@ search.addEventListener("input",renderCards);
 // AULSON account + admin client
 let authMode='register', currentUser=null, categories=[];
 const $=id=>document.getElementById(id);
-async function api(path,method='GET',data){const r=await fetch('/api'+path,{method,headers:data?{'content-type':'application/json'}:{},credentials:'same-origin',body:data?JSON.stringify(data):undefined});const j=await r.json().catch(()=>({error:'ตอบกลับไม่ถูกต้อง'}));if(!r.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j}
+const API_BASE = 'https://aulson-script-api.gumingfreestyle.workers.dev';
+
+async function api(path, method = 'GET', data = null) {
+  const r = await fetch(API_BASE + '/api' + path, {
+    method,
+    headers: data
+      ? { 'Content-Type': 'application/json' }
+      : {},
+    credentials: 'include',
+    body: data ? JSON.stringify(data) : undefined
+  });
+
+  const j = await r.json().catch(() => ({
+    error: 'ตอบกลับไม่ถูกต้อง'
+  }));
+
+  if (!r.ok) {
+    throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  }
+
+  return j;
+}
+
 function authView(mode){authMode=mode;$('authTitle').textContent=mode==='register'?'สมัครสมาชิก':'เข้าสู่ระบบ';$('confirmWrap').style.display=mode==='register'?'block':'none';$('authSubmit').textContent=mode==='register'?'สมัครสมาชิกและเข้าเว็บ':'เข้าสู่ระบบ';$('authMessage').textContent=''}
 $('showRegister').onclick=()=>authView('register');$('showLogin').onclick=()=>authView('login');
 $('authSubmit').onclick=async()=>{const username=$('authUsername').value.trim(),password=$('authPassword').value;try{if(authMode==='register'&&password!==$('authConfirm').value)throw Error('รหัสผ่านยืนยันไม่ตรงกัน');const result=await api(authMode==='register'?'/register':'/login','POST',{username,password});currentUser=result.user;await enterSite()}catch(e){$('authMessage').textContent=e.message}};
@@ -156,6 +178,7 @@ function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 $('catAdd').onclick=async()=>{try{await api('/admin/categories','POST',{name:$('catName').value,coverUrl:$('catCover').value});$('catName').value='';$('catCover').value='';$('adminMessage').textContent='เพิ่มหมวดหมู่แล้ว';await loadAdmin();await loadContent()}catch(e){$('adminMessage').textContent=e.message}};
 $('scAdd').onclick=async()=>{try{await api('/admin/scripts','POST',{name:$('scName').value,categoryId:$('scCategory').value,description:$('scDesc').value,version:$('scVersion').value,code:$('scCode').value,author:'AULSON'});$('adminMessage').textContent='บันทึกสคริปต์แล้ว';$('scName').value='';$('scDesc').value='';$('scCode').value='';await loadAdmin();await loadContent()}catch(e){$('adminMessage').textContent=e.message}};
 (async()=>{try{const me=await api('/me');if(me.user){currentUser=me.user;await enterSite()}else authView('register')}catch{authView('register')}})();
+
 // Ambient snow particles
 const canvas=document.getElementById("weather"),ctx=canvas.getContext("2d");let w,h,particles=[];
 function resize(){w=canvas.width=innerWidth*devicePixelRatio;h=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";particles=Array.from({length:Math.min(110,Math.floor(innerWidth/5))},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.8+.5)*devicePixelRatio,v:Math.random()*1.1+.35,a:Math.random()*.55+.2,dr:(Math.random()-.5)*.35}))}
